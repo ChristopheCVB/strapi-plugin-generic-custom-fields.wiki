@@ -112,6 +112,144 @@ export default () => ({
             }
           },
         },
+
+        { // Async Example with internal Documents
+          name: 'Internal Document',
+          description: 'An internal Document',
+          icon: 'Paperclip',
+          searchable: true,
+          fetchItems: async ({ query }) => {
+            const pages = await strapi.documents('api::page.page').findMany({
+              ...(query && query.length > 0 ? {
+                filters: {
+                  title: {
+                    $containsi: query,
+                  },
+                },
+              } : {}),
+            })
+            const articles = await strapi.documents('api::article.article').findMany({
+              ...(query && query.length > 0 ? {
+                filters: {
+                  title: {
+                    $containsi: query,
+                  },
+                },
+              } : {}),
+            })
+            const actions = await strapi.documents('api::action.action').findMany({
+              ...(query && query.length > 0 ? {
+                filters: {
+                  title: {
+                    $containsi: query,
+                  },
+                },
+              } : {}),
+            })
+            const artists = await strapi.documents('api::artist.artist').findMany({
+              ...(query && query.length > 0 ? {
+                filters: {
+                  $or: [
+                    {
+                      lastname: {
+                        $containsi: query,
+                      },
+                    },
+                    {
+                      firstname: {
+                        $containsi: query,
+                      },
+                    },
+                  ],
+                },
+              } : {}),
+              populate: {
+                picture: true,
+              },
+            })
+            const items = [
+              { value: '/', label: '(/) Home' },
+              ...pages
+                .map((page) => ({
+                  value: `/${page.slug}`,
+                  label: `(/${page.slug}) ${page.title}`,
+                }))
+                .sort((a, b) => a.value.localeCompare(b.value)),
+              ...articles
+                .map((article) => ({
+                  value: `/articles/${article.slug}`,
+                  label: `(/articles/${article.slug}) ${article.title}`,
+                }))
+                .sort((a, b) => a.value.localeCompare(b.value)),
+              ...actions
+                .map((action) => ({
+                  value: `/actions/${action.slug}`,
+                  label: `(/actions/${action.slug}) ${action.title}`,
+                  iconSrc: toIconifyURL(action.icon.split(':')[0], action.icon.split(':')[1]),
+                }))
+                .sort((a, b) => a.value.localeCompare(b.value)),
+              ...artists
+                .map((artist) => ({
+                  value: `/artistes/${artist.slug}`,
+                  label: `(/artistes/${artist.slug}) ${artist.lastname} ${artist.firstname}`,
+                }))
+                .sort((a, b) => a.value.localeCompare(b.value)),
+            ]
+            return {
+              items,
+            }
+          },
+          fetchItem: async ({ value }) => {
+            const documentType = value.split('/')[1]
+            switch (documentType) {
+            case 'articles': {
+              const article = await strapi.documents('api::article.article').findFirst({
+                filters: {
+                  slug: value.replace(/^\/articles\//, ''),
+                },
+              })
+              return {
+                value: `/articles/${article.slug}`,
+                label: `(/articles/${article.slug}) ${article.title}`,
+              }
+            }
+            case 'actions': {
+              const action = await strapi.documents('api::action.action').findFirst({
+                filters: {
+                  slug: value.replace(/^\/actions\//, ''),
+                },
+              })
+              return {
+                value: `/actions/${action.slug}`,
+                label: `(/actions/${action.slug}) ${action.title}`,
+                iconSrc: toIconifyURL(action.icon.split(':')[0], action.icon.split(':')[1]),
+              }
+            }
+            case 'artistes': {
+              const artist = await strapi.documents('api::artist.artist').findFirst({
+                filters: {
+                  slug: value.replace(/^\/artistes\//, ''),
+                },
+              })
+              return {
+                value: `/artistes/${artist.slug}`,
+                label: `(/artistes/${artist.slug}) ${artist.lastname} ${artist.firstname}`,
+              }
+            }
+            default: {
+              const page = await strapi.documents('api::page.page').findFirst({
+                filters: {
+                  slug: value.replace(/^\//, ''),
+                },
+              })
+              return {
+                value: `/${page.slug}`,
+                label: `(/${page.slug}) ${page.title}`,
+              }
+            }
+            }
+          },
+        },
       ],
     } satisfies GenericCustomFieldsConfig,
   },
