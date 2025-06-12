@@ -24,7 +24,29 @@ export default () => ({
     enabled: true,
     config: {
       customFields: [
-        {
+        { // Non Async Example (Enum with labels)
+          name: 'Category',
+          description: 'Select a category',
+          icon: 'PuzzlePiece',
+          inputSize: { default: 6, isResizable: true },
+          fetchItems: ({ query }) => {
+            return {
+              items: [
+                { value: 'fashion', label: 'Fashion' },
+                { value: 'beauty', label: 'Beauty' },
+                { value: 'electronics', label: 'Electronics' },
+                { value: 'home', label: 'Home' },
+                { value: 'sports', label: 'Sports' },
+                { value: 'toys', label: 'Toys' },
+                { value: 'books', label: 'Books' },
+                { value: 'automotive', label: 'Automotive' },
+              ]
+            }
+          },
+          fetchItem: ({ value }) => ({ value, label: value }),
+        },
+
+        { // Async Example Fetch items from an API
           name: 'StarWars Planet',
           description: 'A planet from StarWars',
           icon: 'Earth',
@@ -48,7 +70,7 @@ export default () => ({
           },
         },
 
-        {
+        {  // Async Example with icons
           name: 'Iconify Icon',
           description: 'An Iconify icon',
           icon: 'Image',
