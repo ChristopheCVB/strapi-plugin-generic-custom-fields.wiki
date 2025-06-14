@@ -86,7 +86,10 @@ export default () => ({
                 items: Object.entries(data).flatMap(([name, info]) => info.samples?.slice(0, 1).map((sample) => ({
                   value: `${name}:${sample}`,
                   label: `${name}:${sample}`,
-                  iconSrc: `https://api.iconify.design/${name}/${sample}.svg`,
+                  icon: {
+                    src: `https://api.iconify.design/${name}/${sample}.svg`,
+                    colorMask: true,
+                  },
                 })) ?? []),
               }
             }
@@ -100,7 +103,10 @@ export default () => ({
               items: data.icons.map((icon) => ({
                 value: icon,
                 label: icon,
-                iconSrc: `https://api.iconify.design/${icon.split(':').join('/')}.svg`,
+                icon: {
+                  src: `https://api.iconify.design/${icon.split(':').join('/')}.svg`,
+                  colorMask: true,
+                },
               })),
             }
           },
@@ -108,7 +114,10 @@ export default () => ({
             return {
               value: value,
               label: value,
-              iconSrc: `https://api.iconify.design/${value.split(':').join('/')}.svg`,
+              icon: {
+                src: `https://api.iconify.design/${value.split(':').join('/')}.svg`,
+                colorMask: true,
+              },
             }
           },
         },
@@ -185,7 +194,10 @@ export default () => ({
                 .map((action) => ({
                   value: `/actions/${action.slug}`,
                   label: `(/actions/${action.slug}) ${action.title}`,
-                  iconSrc: toIconifyURL(action.icon.split(':')[0], action.icon.split(':')[1]),
+                  icon: {
+                    src: toIconifyURL(action.icon.split(':')[0], action.icon.split(':')[1]),
+                    colorMask: true,
+                  },
                 }))
                 .sort((a, b) => a.value.localeCompare(b.value)),
               ...artists
@@ -222,7 +234,10 @@ export default () => ({
               return {
                 value: `/actions/${action.slug}`,
                 label: `(/actions/${action.slug}) ${action.title}`,
-                iconSrc: toIconifyURL(action.icon.split(':')[0], action.icon.split(':')[1]),
+                icon: {
+                  src: toIconifyURL(action.icon.split(':')[0], action.icon.split(':')[1]),
+                  colorMask: true,
+                },
               }
             }
             case 'artistes': {
