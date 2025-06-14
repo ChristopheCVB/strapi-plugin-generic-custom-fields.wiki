@@ -1,4 +1,4 @@
-## Non Async Enum with labels
+## Enum with labels
 
 ```typescript
 // config/plugins.ts
@@ -33,7 +33,7 @@ export default () => ({
 })
 ```
 
-## Async Fetch from an API
+## Fetch from an API
 
 ```typescript
 // config/plugins.ts
@@ -74,7 +74,7 @@ export default () => ({
 })
 ```
 
-## Async Fetch from an API with icons
+## Fetch from an API with icons
 
 ```typescript
 // config/plugins.ts
@@ -159,7 +159,7 @@ export default () => ({
 })
 ```
 
-## Async Fetch from internal Strapi Documents
+## Fetch from internal Strapi Documents
 
 ```typescript
 // config/plugins.ts
