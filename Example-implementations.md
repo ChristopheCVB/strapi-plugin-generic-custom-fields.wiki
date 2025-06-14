@@ -195,7 +195,7 @@ export default () => ({
                   value: `/actions/${action.slug}`,
                   label: `(/actions/${action.slug}) ${action.title}`,
                   icon: {
-                    src: toIconifyURL(action.icon.split(':')[0], action.icon.split(':')[1]),
+                    src: `https://api.iconify.design/${action.icon.split(':')[0]}/${action.icon.split(':')[1]}.svg`,
                     colorMask: true,
                   },
                 }))
@@ -235,7 +235,7 @@ export default () => ({
                 value: `/actions/${action.slug}`,
                 label: `(/actions/${action.slug}) ${action.title}`,
                 icon: {
-                  src: toIconifyURL(action.icon.split(':')[0], action.icon.split(':')[1]),
+                  src: `https://api.iconify.design/${action.icon.split(':')[0]}/${action.icon.split(':')[1]}.svg`,
                   colorMask: true,
                 },
               }
