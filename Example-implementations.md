@@ -1,3 +1,81 @@
+## Non Async Enum with labels
+
+```typescript
+// config/plugins.ts
+
+import type { Config as GenericCustomFieldsConfig } from 'strapi-plugin-generic-custom-fields/dist/server/src/config'
+
+const categories = [
+  { value: 'fashion', label: 'Fashion' },
+  { value: 'beauty', label: 'Beauty' },
+  { value: 'electronics', label: 'Electronics' },
+  { value: 'home', label: 'Home' },
+  { value: 'sports', label: 'Sports' },
+  { value: 'toys', label: 'Toys' },
+  { value: 'books', label: 'Books' },
+  { value: 'automotive', label: 'Automotive' },
+]
+export default () => ({
+  'generic-custom-fields': {
+    enabled: true,
+    config: {
+      customFields: [
+        {
+          name: 'Category',
+          description: 'Select a category',
+          icon: 'PuzzlePiece',
+          fetchItems: () => ({ items: categories }),
+          fetchItem: ({ value }) => categories.find((category) => category.value === value),
+        },
+      ]
+    } satisfies GenericCustomFieldsConfig,
+  }
+})
+```
+
+## Async Fetch from an API
+
+```typescript
+// config/plugins.ts
+
+import type { Config as GenericCustomFieldsConfig } from 'strapi-plugin-generic-custom-fields/dist/server/src/config'
+
+export default () => ({
+  'generic-custom-fields': {
+    enabled: true,
+    config: {
+      customFields: [
+        {
+          name: 'StarWars Planet',
+          description: 'A planet from StarWars',
+          icon: 'Earth',
+          fetchItems: async (_) => {
+            const response = await fetch('https://swapi.info/api/planets')
+            const data = await response.json() as { name: string, url: string }[]
+            return {
+              items: data.map((planet) => ({
+                value: planet.url,
+                label: planet.name,
+              })),
+            }
+          },
+          fetchItem: async ({ value }) => {
+            const response = await fetch(value)
+            const data = await response.json() as { name: string, url: string }
+            return {
+              value: data.url,
+              label: data.name,
+            }
+          },
+        },
+      ],
+    } satisfies GenericCustomFieldsConfig,
+  },
+})
+```
+
+## Async Fetch from an API with icons
+
 ```typescript
 // config/plugins.ts
 
@@ -24,53 +102,7 @@ export default () => ({
     enabled: true,
     config: {
       customFields: [
-        { // Non Async Example (Enum with labels)
-          name: 'Category',
-          description: 'Select a category',
-          icon: 'PuzzlePiece',
-          inputSize: { default: 6, isResizable: true },
-          fetchItems: ({ query }) => {
-            return {
-              items: [
-                { value: 'fashion', label: 'Fashion' },
-                { value: 'beauty', label: 'Beauty' },
-                { value: 'electronics', label: 'Electronics' },
-                { value: 'home', label: 'Home' },
-                { value: 'sports', label: 'Sports' },
-                { value: 'toys', label: 'Toys' },
-                { value: 'books', label: 'Books' },
-                { value: 'automotive', label: 'Automotive' },
-              ]
-            }
-          },
-          fetchItem: ({ value }) => ({ value, label: value }),
-        },
-
-        { // Async Example Fetch items from an API
-          name: 'StarWars Planet',
-          description: 'A planet from StarWars',
-          icon: 'Earth',
-          fetchItems: async (_) => {
-            const response = await fetch('https://swapi.info/api/planets')
-            const data = await response.json() as { name: string, url: string }[]
-            return {
-              items: data.map((planet) => ({
-                value: planet.url,
-                label: planet.name,
-              })),
-            }
-          },
-          fetchItem: async ({ value }) => {
-            const response = await fetch(value)
-            const data = await response.json() as { name: string, url: string }
-            return {
-              value: data.url,
-              label: data.name,
-            }
-          },
-        },
-
-        {  // Async Example with icons
+        {
           name: 'Iconify Icon',
           description: 'An Iconify icon',
           icon: 'Image',
@@ -121,8 +153,25 @@ export default () => ({
             }
           },
         },
+      ],
+    } satisfies GenericCustomFieldsConfig,
+  },
+})
+```
 
-        { // Async Example with internal Documents
+## Async Fetch from internal Strapi Documents
+
+```typescript
+// config/plugins.ts
+
+import type { Config as GenericCustomFieldsConfig } from 'strapi-plugin-generic-custom-fields/dist/server/src/config'
+
+export default () => ({
+  'generic-custom-fields': {
+    enabled: true,
+    config: {
+      customFields: [
+        {
           name: 'Internal Document',
           description: 'An internal Document',
           icon: 'Paperclip',
@@ -177,17 +226,32 @@ export default () => ({
               },
             })
             const items = [
-              { value: '/', label: '(/) Home' },
+              {
+                value: '/',
+                label: '(/) Home',
+                icon: {
+                  src: 'https://api.iconify.design/mdi/home.svg',
+                  colorMask: true,
+                },
+              },
               ...pages
                 .map((page) => ({
                   value: `/${page.slug}`,
                   label: `(/${page.slug}) ${page.title}`,
+                  icon: {
+                    src: 'https://api.iconify.design/material-symbols/file-present.svg',
+                    colorMask: true,
+                  },
                 }))
                 .sort((a, b) => a.value.localeCompare(b.value)),
               ...articles
                 .map((article) => ({
                   value: `/articles/${article.slug}`,
                   label: `(/articles/${article.slug}) ${article.title}`,
+                  icon: {
+                    src: 'https://api.iconify.design/material-symbols/newspaper.svg',
+                    colorMask: true,
+                  },
                 }))
                 .sort((a, b) => a.value.localeCompare(b.value)),
               ...actions
@@ -204,6 +268,10 @@ export default () => ({
                 .map((artist) => ({
                   value: `/artistes/${artist.slug}`,
                   label: `(/artistes/${artist.slug}) ${artist.lastname} ${artist.firstname}`,
+                  icon: {
+                    src: artist.picture?.formats?.thumbnail?.url ?? 'https://api.iconify.design/material-symbols/person.svg',
+                    colorMask: !artist.picture?.formats?.thumbnail?.url,
+                  }
                 }))
                 .sort((a, b) => a.value.localeCompare(b.value)),
             ]
@@ -223,6 +291,10 @@ export default () => ({
               return {
                 value: `/articles/${article.slug}`,
                 label: `(/articles/${article.slug}) ${article.title}`,
+                icon: {
+                  src: 'https://api.iconify.design/material-symbols/newspaper.svg',
+                  colorMask: true,
+                },
               }
             }
             case 'actions': {
@@ -249,6 +321,20 @@ export default () => ({
               return {
                 value: `/artistes/${artist.slug}`,
                 label: `(/artistes/${artist.slug}) ${artist.lastname} ${artist.firstname}`,
+                icon: {
+                  src: artist.picture?.formats?.thumbnail?.url ?? 'https://api.iconify.design/material-symbols/person.svg',
+                  colorMask: !artist.picture?.formats?.thumbnail?.url,
+                },
+              }
+            }
+            case '': {
+              return {
+                value: value,
+                label: '(/) Home',
+                icon: {
+                  src: 'https://api.iconify.design/mdi/home.svg',
+                  colorMask: true,
+                },
               }
             }
             default: {
@@ -260,6 +346,10 @@ export default () => ({
               return {
                 value: `/${page.slug}`,
                 label: `(/${page.slug}) ${page.title}`,
+                icon: {
+                  src: 'https://api.iconify.design/material-symbols/file-present.svg',
+                  colorMask: true,
+                },
               }
             }
             }
@@ -269,5 +359,4 @@ export default () => ({
     } satisfies GenericCustomFieldsConfig,
   },
 })
-
 ```
